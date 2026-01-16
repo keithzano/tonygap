@@ -1,0 +1,11 @@
+# TonyGAP - Tony Glass & Aluminium Productions
+# https://tonygap.co.za
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://tonygap.co.za/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1
