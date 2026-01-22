@@ -32,7 +32,8 @@ export async function POST(request: NextRequest) {
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
     if (RESEND_API_KEY) {
-      const response = await fetch("https://api.resend.com/emails", {
+      // Send notification email to TonyGAP
+      const adminEmailResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${RESEND_API_KEY}`,
@@ -57,9 +58,68 @@ export async function POST(request: NextRequest) {
         }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error("Resend API error:", errorData);
+      // Send confirmation email to the submitter
+      const confirmationEmailResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: "TonyGAP Website <noreply@tonygap.co.za>",
+          to: [email],
+          subject: "Thank you for contacting TonyGAP - We've received your message!",
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+              <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #1a1a1a; margin-bottom: 10px;">Thank You for Contacting TonyGAP!</h1>
+                <p style="color: #666; font-size: 16px;">We've received your message and will get back to you soon.</p>
+              </div>
+              
+              <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h2 style="color: #333; margin-bottom: 15px;">Your Message Details:</h2>
+                <p style="margin: 5px 0;"><strong>Name:</strong> ${name}</p>
+                <p style="margin: 5px 0;"><strong>Email:</strong> ${email}</p>
+                <p style="margin: 5px 0;"><strong>Phone:</strong> ${phone}</p>
+                <p style="margin: 5px 0;"><strong>Service Required:</strong> ${service || "Not specified"}</p>
+                ${message ? `<p style="margin: 5px 0;"><strong>Message:</strong> ${message}</p>` : ''}
+              </div>
+              
+              <div style="margin: 30px 0;">
+                <h3 style="color: #333; margin-bottom: 10px;">What happens next?</h3>
+                <ul style="color: #666; line-height: 1.6;">
+                  <li>Our team will review your inquiry within 24 hours</li>
+                  <li>We'll contact you via phone or email to discuss your project</li>
+                  <li>We'll provide a free quote based on your requirements</li>
+                </ul>
+              </div>
+              
+              <div style="background-color: #e8f4f8; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
+                <h3 style="color: #2c5282; margin-bottom: 15px;">Need to speak with us sooner?</h3>
+                <p style="margin: 10px 0;">
+                  <strong>Phone:</strong> <a href="tel:+27612982047" style="color: #2563eb;">+27 61 298 2047</a><br>
+                  <strong>Email:</strong> <a href="mailto:info@tonygap.co.za" style="color: #2563eb;">info@tonygap.co.za</a><br>
+                  <strong>WhatsApp:</strong> <a href="https://wa.me/27612982047" style="color: #2563eb;">Chat on WhatsApp</a>
+                </p>
+              </div>
+              
+              <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <p style="color: #999; font-size: 14px;">
+                  Tony Glass & Aluminium Productions<br>
+                  Cape Town, Western Cape, South Africa<br>
+                  <small>This is an automated message. Please do not reply to this email.</small>
+                </p>
+              </div>
+            </div>
+          `,
+        }),
+      });
+
+      if (!adminEmailResponse.ok || !confirmationEmailResponse.ok) {
+        const adminError = adminEmailResponse.ok ? null : await adminEmailResponse.json();
+        const confirmationError = confirmationEmailResponse.ok ? null : await confirmationEmailResponse.json();
+        
+        console.error("Email sending errors:", { adminError, confirmationError });
         return NextResponse.json(
           { error: "Failed to send email. Please try again later." },
           { status: 500 }
@@ -67,7 +127,7 @@ export async function POST(request: NextRequest) {
       }
 
       return NextResponse.json(
-        { success: true, message: "Thank you! We'll get back to you soon." },
+        { success: true, message: "Thank you! We've received your message and sent you a confirmation email." },
         { status: 200 }
       );
     }
@@ -98,7 +158,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { 
         success: true, 
-        message: "Thank you for your message! We'll get back to you within 24 hours." 
+        message: "Thank you for your message! We've received your inquiry and will get back to you within 24 hours. You should also receive a confirmation email shortly." 
       },
       { status: 200 }
     );

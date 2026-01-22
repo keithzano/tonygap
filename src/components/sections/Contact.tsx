@@ -74,13 +74,28 @@ export function Contact() {
         setStatus("success");
         setStatusMessage(data.message || "Thank you! We'll get back to you soon.");
         setFormData({ name: "", email: "", phone: "", service: "", message: "" });
+        
+        // Show success toast notification
+        if (typeof window !== 'undefined' && (window as any).addToast) {
+          (window as any).addToast(data.message || "Thank you! We'll get back to you soon.", "success");
+        }
       } else {
         setStatus("error");
         setStatusMessage(data.error || "Something went wrong. Please try again.");
+        
+        // Show error toast notification
+        if (typeof window !== 'undefined' && (window as any).addToast) {
+          (window as any).addToast(data.error || "Something went wrong. Please try again.", "error");
+        }
       }
     } catch {
       setStatus("error");
       setStatusMessage("Network error. Please check your connection and try again.");
+      
+      // Show error toast notification
+      if (typeof window !== 'undefined' && (window as any).addToast) {
+        (window as any).addToast("Network error. Please check your connection and try again.", "error");
+      }
     }
   };
 
@@ -119,20 +134,6 @@ export function Contact() {
                   Fill out the form below and we'll get back to you within 24
                   hours.
                 </p>
-
-                {status === "success" && (
-                  <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-                    <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
-                    <p className="text-green-800">{statusMessage}</p>
-                  </div>
-                )}
-
-                {status === "error" && (
-                  <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-                    <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
-                    <p className="text-red-800">{statusMessage}</p>
-                  </div>
-                )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid sm:grid-cols-2 gap-6">

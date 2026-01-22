@@ -6,6 +6,7 @@ import {
   WebsiteJsonLd,
   OrganizationJsonLd,
 } from "@/components/seo/JsonLd";
+import { ToastContainer } from "@/components/ui/toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -109,6 +110,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <ToastContainer />
       </body>
     </html>
   );
