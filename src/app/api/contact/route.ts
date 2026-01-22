@@ -30,8 +30,13 @@ export async function POST(request: NextRequest) {
 
     // Example using Resend (add RESEND_API_KEY to environment variables):
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
+    
+    // Debug logging - remove in production
+    console.log("Environment check - RESEND_API_KEY exists:", !!RESEND_API_KEY);
+    console.log("Environment check - RESEND_API_KEY length:", RESEND_API_KEY?.length || 0);
 
     if (RESEND_API_KEY) {
+      console.log("Using Resend API to send emails...");
       // Send notification email to TonyGAP
       const adminEmailResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -134,6 +139,7 @@ export async function POST(request: NextRequest) {
 
     // Fallback: Log the submission and return success
     // This is useful for development or if email service is not configured
+    console.log("RESEND_API_KEY not found, using fallback logging method");
     console.log("Contact form submission:", {
       name,
       email,
